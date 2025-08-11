@@ -1,0 +1,654 @@
+import React, { useState } from 'react';
+
+// Main App component for the learning plan application
+export default function App() {
+  // State to hold all form data
+  const [formData, setFormData] = useState({
+    tahunPelajaran: '',
+    semester: '',
+    
+    // Bagian 1: Identitas Madrasah
+    namaMadrasah: '',
+    namaKepalaSekolah: '', // New field for Kepala Sekolah
+    namaGuru: '',
+    kelas: '',
+    mataPelajaran: '',
+    alokasiWaktu: '',
+    pertemuan: 0, // Number of meetings selected from dropdown
+    
+    // Bagian 2: Identifikasi
+    identifikasiMurid: '',
+    dimensiProfilLulusan: [],
+    topikPanca: [],
+    materiKurikulum: '', 
+    
+    // Bagian 3: Desain Pembelajaran
+    capaianPembelajaran: '', 
+    tujuanPembelajaran: '',
+    praktekPedagogis: '',
+    kemitraanPembelajaran: '',
+    ruangFisik: '',
+    ruangVirtual: '',
+    budayaBelajar: '',
+    pemanfaatanDigital: '',
+    
+    // Bagian 4: Pengalaman Belajar (now a dynamic array)
+    pengalamanBelajar: [],
+    
+    // Bagian 5: Asesmen Pembelajaran
+    asesmenAwal: '',
+    asesmenProses: '',
+    asesmenSumatif: '',
+    
+    // Bagian 6: Tanda Tangan
+    tempatPembuatan: '', // New field for place of creation
+    tanggalPembuatan: ''
+  });
+
+  // State for printing status
+  const [isPrinting, setIsPrinting] = useState(false);
+
+  // Sample data for dropdowns
+  const pertemuanOptions = Array.from({ length: 10 }, (_, i) => i + 1);
+  const capaianPembelajaranOptions = [
+    'Pilih Capaian Pembelajaran',
+    'Memahami informasi dari teks nonsastra berbentuk teks aural (teks yang dibacakan dan/atau didengarkan) berupa percakapan yang berkaitan dengan diri keluarga dan/atau lingkungan sekitar; dan memahami pesan teks sastra berbentuk teks aural.',
+    'Membaca kata-kata sederhana dengan fasih dari bacaan dan/atau tayangan yang dipirsa tentang diri keluarga kesehatan dan/atau lingkungan sekitar; dan memahami isi bacaan dan/atau tayangan yang dipirsa tentang diri keluarga kesehatan dan/atau lingkungan sekitar.',
+    'Merespons dengan bertanya tentang sesuatu menjawab dan menanggapi komentar orang lain (teman pendidik dan/atau orang dewasa) dengan baik dan santun dalam suatu percakapan tentang diri keluarga kesehatan dan/atau lingkungan sekitar; mengungkapkan perasaan dan gagasan secara lisan dengan atau tanpa bantuan gambar; dan menceritakan kembali isi berbagai tipe teks yang dibaca dipirsa atau didengar tentang diri keluarga kesehatan dan/atau lingkungan sekitar.',
+    'Menulis permulaan dengan benar di atas kertas dan/atau melalui media digital; mengembangkan tulisan tangan yang semakin baik; dan menulis berbagai tipe teks sederhana tentang diri keluarga dan/atau lingkungan sekitar dengan beberapa kalimat sederhana.'
+  ];
+  const materiKurikulumOptions = [
+    'Pilih Materi Kurikulum',
+    'Cinta Allah dan Rasul-Nya:', 
+    'Keimanan dan ketakwaan kepada Allah Swt. sebagai inti dan muara kehidupan.', 
+    'Mengenal Asmaul Husna untuk meneladani sifat-sifat mulia Allah Swt. seperti ar-Rahman (Maha Pengasih) ar-Rahim (Maha Penyayang) al-‘Adl (Maha Adil) al-Latif (Maha Lembut) arRauf (Maha Penyantun).',
+    'Ibadah sebagai wujud cinta kepada Allah Swt. meliputi salat doa zikir dan membaca Al-Quran dengan khusyu.',
+    'Mensyukuri nikmat Allah Swt. melalui rasa syukur dalam perilaku sehari-hari.',
+    'Sejarah kehidupan Rasulullah saw. (Sirah Nabawiyah) dalam membangun kasih sayang di masyarakat.',
+    'Mempraktikkan sifat-sifat Rasulullah seperti cerdas jujur amanah lemah lembut dan dermawan.
+    'Mempelajari hadis-hadis yang mengajarkan cinta dan akhlak mulia.',
+    'Cinta Ilmu:',
+    'Pilar sukses mencari ilmu: niat tekun tawakal wara’ yakin dan syukur.',
+    'Alat transformasi sosial dan global.',
+    'Literasi sebagai sumber ilmu.',
+    'Pembelajar sepanjang hayat.',
+    'Adab kepada guru.',
+    'Pemanfaatan teknologi.',
+    'Inovasi dan penalaran kritis.',
+    'Ilmu penuntun keseimbangan hidup.',
+    'Ilmu dalam konteks keberagaman sejarah sosial dan budaya. Sumber ilmu (qauliyah dan kauniyah).',
+    'Cinta Lingkungan:',
+    'Penguatan bahwa Islam sebagai agama rahmatan lil ‘alamin (rahmat bagi seluruh alam).',
+    'Adab pada alam dan lingkungan.',
+    'Menghindari fasad. Larangan merusak lingkungan (QS. AlA’raf: 56 dan QS. Ar-Rum: 41).',
+    'Praktik menjaga kebersihan (thaharah) dan hemat energi (larangan ishraf).',
+    'Cinta Diri dan Sesama Manusia:',
+    'Membiasakan akhlak terpuji kepada diri sendiri seperti tawakal ikhtiar syukur sabar qanaah kreatif produktif dan inovatif.',
+    'Menghindari akhlak tercela kepada diri sendiri seperti ananiah putus asa ghadab dan tamak.',
+    'Membiasakan diri menjaga kebersihan kesehatan dan keselamatan diri sebagai bentuk syukur dan tanggung jawab terhadap tubuh yang Allah Swt. anugerahkan.',
+    'Ajaran Islam tentang ukhuwah Islamiyah (persaudaraan dalam Islam) dan ukhuwah insaniyah (persaudaraan kemanusiaan).',
+    'Adab kepada orangtua.',
+    'Adab kepada saudara.',
+    'Adab kepada tetangga.',
+    'Adab kepada teman.',
+    'Adab kepada sesama umat beragama maupun antarumat agama.',
+    'Memahami akhlak terpuji kepada sesama: ta’awun tafahum tasamuh tawadhu dan husnuzhan.',
+    'Memahami akhlak tercela kepada sesama: ananiah rafast gadhab su’uzhan ghibah fitnah dan namimah.',
+    'Cinta Tanah Air:',
+    'Ajaran Islam tentang ukhuwah wathaniyah (persaudaraan kebangsaan).',
+    'Konsep cinta tanah air dalam Islam (Hubbul Wathan minal Iman).',
+    'Menghormati perbedaan suku budaya dan agama dalam bingkai persatuan (QS. AlHujurat: 13).',
+    'Menjaga kedaulatan dan keamanan negara dengan berkontribusi untuk kemajuan bangsa.'
+  ];
+
+  // Array of options for Dimensi Profil Lulusan
+  const dimensiOptions = [
+    'Keimanan dan Ketakwaan Kepada Tuhan YME',
+    'Kewargaan',
+    'Penalaran kritis',
+    'Kreativitas',
+    'Kolaborasi',
+    'Kemandirian',
+    'Kesehatan'
+  ];
+  // Array of options for Topik Panca Cinta
+  const topikOptions = [
+    'Cinta Allah dan Rasul-Nya',
+    'Cinta Ilmu',
+    'Cinta Lingkungan',
+    'Cinta Diri dan Sesama Manusia',
+    'Cinta Tanah Air'
+  ];
+  // Array of options for Pengalaman Belajar checkboxes
+  const pengalamanOptions = [
+    'Berkesadaran',
+    'Bermakna',
+    'Mengembirakan'
+  ];
+  // Array of options for Tahap Pengalaman Belajar checkboxes
+  const tahapPengalamanOptions = [
+    { label: 'Memahami', value: 'memahami' },
+    { label: 'Mengaplikasi', value: 'mengaplikasi' },
+    { label: 'Merefleksi', value: 'merefleksi' }
+  ];
+
+  // Generic function to handle input changes (text, date, number, select)
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prevData => ({
+      ...prevData,
+      [name]: value
+    }));
+  };
+
+  // New generic function to handle checkbox changes for array state
+  const handleGlobalCheckboxChange = (e, fieldName) => {
+    const { value, checked } = e.target;
+    setFormData(prevData => {
+      const currentValues = prevData[fieldName];
+      if (checked) {
+        return {
+          ...prevData,
+          [fieldName]: [...currentValues, value]
+        };
+      } else {
+        return {
+          ...prevData,
+          [fieldName]: currentValues.filter(item => item !== value)
+        };
+      }
+    });
+  };
+
+  // Function to handle changes for the dynamic 'Pengalaman Belajar' section
+  const handleDynamicChange = (e, meetingIndex, experienceType, field) => {
+    const { value, checked, type } = e.target;
+    
+    setFormData(prevData => {
+      // Create a copy of the pengalamanBelajar array to mutate
+      const newPengalamanBelajar = [...prevData.pengalamanBelajar];
+      const meeting = newPengalamanBelajar[meetingIndex];
+
+      // Handle the stage selection checkboxes
+      if (experienceType === 'selectedStages') {
+        const currentStages = meeting.selectedStages;
+        if (checked) {
+          meeting.selectedStages = [...currentStages, value];
+        } else {
+          meeting.selectedStages = currentStages.filter(item => item !== value);
+        }
+      } else {
+        // Handle input fields for a specific stage (memahami, mengaplikasi, merefleksi)
+        const experience = meeting[experienceType];
+        if (type === 'checkbox') {
+          const currentChecklist = experience[field];
+          if (checked) {
+            experience[field] = [...currentChecklist, value];
+          } else {
+            experience[field] = currentChecklist.filter(item => item !== value);
+          }
+        } else {
+          experience[field] = value;
+        }
+      }
+
+      return {
+        ...prevData,
+        pengalamanBelajar: newPengalamanBelajar
+      };
+    });
+  };
+
+  // Function to handle form submission
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log('Form Data Submitted:', formData);
+    // Di sini Anda bisa menambahkan logika untuk menyimpan data
+  };
+
+  // New function to handle PDF printing
+  const handlePrint = async () => {
+    setIsPrinting(true);
+    const input = document.getElementById('printable-content');
+  
+    // Use html2canvas to capture the entire content
+    const canvas = await window.html2canvas(input, {
+      scale: 2, // Use a higher scale for better resolution
+      useCORS: true,
+      scrollX: -window.scrollX,
+      scrollY: -window.scrollY,
+      windowWidth: document.documentElement.offsetWidth,
+      windowHeight: document.documentElement.offsetHeight
+    });
+  
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+    const imgWidth = 210; // A4 width in mm
+    const pageHeight = 297; // A4 height in mm
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight;
+    let position = 0;
+  
+    // Add the first page
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+  
+    // Add subsequent pages if content overflows
+    while (heightLeft > 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+  
+    pdf.save('rencana-pembelajaran.pdf');
+    setIsPrinting(false);
+  };
+  
+  // Common input component for styling consistency
+  const FormInput = ({ label, name, type = 'text', placeholder = '', className = '' }) => (
+    <div className={`flex flex-col ${className}`}>
+      <label htmlFor={name} className="block text-sm font-medium text-gray-700">{label}</label>
+      <input
+        type={type}
+        id={name}
+        name={name}
+        value={formData[name]}
+        onChange={handleChange}
+        placeholder={placeholder}
+        className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 transition-all duration-300"
+      />
+    </div>
+  );
+
+  // Common textarea component with dynamic height
+  const FormTextarea = ({ label, name, placeholder = '', className = '' }) => (
+    <div className={`flex flex-col ${className}`}>
+      <label htmlFor={name} className="block text-sm font-medium text-gray-700">{label}</label>
+      <textarea
+        id={name}
+        name={name}
+        value={formData[name]}
+        onChange={handleChange}
+        placeholder={placeholder}
+        className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 transition-all duration-300 resize-none overflow-hidden"
+        onInput={(e) => {
+          e.target.style.height = 'auto';
+          e.target.style.height = e.target.scrollHeight + 'px';
+        }}
+      />
+    </div>
+  );
+  
+  // New dropdown/select component with dynamic height
+  const FormSelect = ({ label, name, options, className = '', isMeetingSelect = false }) => (
+    <div className={`flex flex-col ${className}`}>
+      <label htmlFor={name} className="block text-sm font-medium text-gray-700">{label}</label>
+      <select
+        id={name}
+        name={name}
+        value={formData[name]}
+        onChange={handleChange}
+        className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 transition-all duration-300 bg-white"
+        style={name === 'capaianPembelajaran' ? { whiteSpace: 'normal', height: 'auto' } : {}}
+      >
+        {isMeetingSelect && <option value={0}>Pilih Jumlah Pertemuan</option>}
+        {options.map((option, index) => (
+          <option key={index} value={option}>{option}</option>
+        ))}
+      </select>
+    </div>
+  );
+
+  // Common checkbox group component
+  const CheckboxGroup = ({ label, name, options, checkedValues, onChange }) => (
+    <div className="flex flex-col">
+      <label className="block text-sm font-medium text-gray-700">{label}</label>
+      <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {options.map((option) => (
+          <div key={option.value || option} className="flex items-center">
+            <input
+              id={`${name}-${option.value || option}`}
+              name={name}
+              type="checkbox"
+              value={option.value || option}
+              checked={checkedValues.includes(option.value || option)}
+              onChange={onChange}
+              className="h-4 w-4 rounded-md border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <label htmlFor={`${name}-${option.value || option}`} className="ml-2 block text-sm text-gray-900">
+              {option.label || option}
+            </label>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  // Component for a single stage (Memahami, Mengaplikasi, Merefleksi)
+  const LearningStageSection = ({ meetingIndex, stage, title, langkahValue, checklistValues }) => (
+    <div className="p-5 border border-gray-200 rounded-xl bg-white shadow-sm">
+      <h4 className="font-semibold text-base text-gray-800 mb-2">{title}</h4>
+      
+      {/* Moved the checkbox group above the textarea */}
+      <CheckboxGroup
+        label="Prinsip Pembelajaran"
+        name={`${stage}Checklist-${meetingIndex}`}
+        options={pengalamanOptions.map(opt => ({ label: opt, value: opt }))}
+        checkedValues={checklistValues}
+        onChange={(e) => handleDynamicChange(e, meetingIndex, stage, 'checklist')}
+      />
+
+      <div className="flex flex-col mt-4">
+        <label className="block text-sm font-medium text-gray-700">Langkah-langkah Pembelajaran</label>
+        <textarea
+          value={langkahValue}
+          onChange={(e) => {
+            handleDynamicChange(e, meetingIndex, stage, 'langkah');
+            e.target.style.height = 'auto';
+            e.target.style.height = e.target.scrollHeight + 'px';
+          }}
+          placeholder={`Langkah-langkah untuk memfasilitasi murid ${title.toLowerCase()} materi.`}
+          className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 transition-all duration-300 resize-none overflow-hidden"
+          
+        />
+      </div>
+      
+    </div>
+  );
+
+  return (
+    <div className="bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen p-4 sm:p-8 font-sans antialiased">
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+      <style>
+        {`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .printable-input, .printable-select, .printable-textarea {
+              border: none !important;
+              box-shadow: none !important;
+              padding: 0 !important;
+            }
+            .printable-textarea {
+                min-height: auto !important;
+                height: auto !important;
+            }
+            .printable-checkbox-label {
+                color: #000 !important;
+            }
+        }
+        
+        .dynamic-textarea {
+          resize: none;
+          min-height: 48px; /* Default height */
+          overflow-y: hidden; /* Hide scrollbar initially */
+        }
+        `}
+      </style>
+      <div className="max-w-4xl mx-auto bg-white p-6 sm:p-10 rounded-3xl shadow-2xl" id="printable-content">
+        
+        {/* Bagian 1: Judul dan Info Umum */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 tracking-tight">Perencanaan Pembelajaran</h1>
+        </div>
+
+        {/* Container for Tahun Pelajaran and Semester with padding */}
+        <div className="p-4 rounded-xl bg-gray-100/70 mb-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <FormInput
+            label="Tahun Pelajaran"
+            name="tahunPelajaran"
+            placeholder="Contoh: 2023/2024"
+          />
+          <FormInput
+            label="Semester"
+            name="semester"
+            placeholder="Contoh: Ganjil"
+          />
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-8">
+          
+          {/* Bagian 2: Identitas Madrasah */}
+          <div className="border border-gray-200 p-6 rounded-2xl shadow-md">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Identitas Madrasah</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <FormInput label="Nama Madrasah" name="namaMadrasah" placeholder="Ketikkan nama madrasah" />
+              <FormInput label="Nama Kepala Madrasah" name="namaKepalaSekolah" placeholder="Ketikkan nama Kepala Madrasah" /> {/* New input */}
+              <FormInput label="Nama Guru" name="namaGuru" placeholder="Ketikkan nama guru" />
+              <FormInput label="Kelas/Fase" name="kelas" placeholder="Ketikkan kelas/fase" />
+              <FormInput label="Mata Pelajaran" name="mataPelajaran" placeholder="Ketikkan mata pelajaran" />
+              <FormInput label="Alokasi Waktu" name="alokasiWaktu" placeholder="Contoh: 2 x 35 menit" />
+              <FormSelect
+                label="Pertemuan"
+                name="pertemuan"
+                options={pertemuanOptions}
+                isMeetingSelect={true}
+              />
+            </div>
+          </div>
+          
+          {/* Bagian 3: Identifikasi */}
+          <div className="border border-gray-200 p-6 rounded-2xl shadow-md">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Identifikasi</h2>
+            <div className="space-y-6">
+              <FormTextarea
+                label="Identifikasi Murid"
+                name="identifikasiMurid"
+                placeholder="Deskripsikan karakteristik murid Anda di sini."
+              />
+              <CheckboxGroup
+                label="Dimensi Profil Lulusan"
+                name="dimensiProfilLulusan"
+                options={dimensiOptions.map(opt => ({ label: opt, value: opt }))}
+                checkedValues={formData.dimensiProfilLulusan}
+                onChange={(e) => handleGlobalCheckboxChange(e, 'dimensiProfilLulusan')}
+              />
+              <CheckboxGroup
+                label="Topik Panca Cinta"
+                name="topikPanca"
+                options={topikOptions.map(opt => ({ label: opt, value: opt }))}
+                checkedValues={formData.topikPanca}
+                onChange={(e) => handleGlobalCheckboxChange(e, 'topikPanca')}
+              />
+              <FormSelect
+                label="Materi Kurikulum Berbasis Cinta"
+                name="materiKurikulum"
+                options={materiKurikulumOptions}
+              />
+            </div>
+          </div>
+          
+          {/* Bagian 4: Desain Pembelajaran */}
+          <div className="border border-gray-200 p-6 rounded-2xl shadow-md">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Desain Pembelajaran</h2>
+            <div className="space-y-6">
+              <FormSelect
+                label="Capaian Pembelajaran"
+                name="capaianPembelajaran"
+                options={capaianPembelajaranOptions}
+              />
+              <FormTextarea
+                label="Tujuan Pembelajaran"
+                name="tujuanPembelajaran"
+                placeholder="Ketikkan tujuan pembelajaran."
+              />
+              <FormTextarea
+                label="Praktek Pedagogis"
+                name="praktekPedagogis"
+                placeholder="Deskripsikan praktek pedagogis yang akan digunakan."
+              />
+              <FormTextarea
+                label="Kemitraan Pembelajaran"
+                name="kemitraanPembelajaran"
+                placeholder="Jelaskan bentuk kemitraan pembelajaran."
+              />
+              {/* Lingkungan Pembelajaran dengan indentasi */}
+              <div>
+                <h3 className="text-lg font-medium text-gray-700 mb-2">Lingkungan Pembelajaran</h3>
+                <div className="p-4 rounded-xl bg-gray-100/70 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <FormInput label="Ruang Fisik" name="ruangFisik" placeholder="Contoh: Kelas, perpustakaan" />
+                    <FormInput label="Ruang Virtual" name="ruangVirtual" placeholder="Contoh: Google Classroom, Zoom" />
+                    <FormInput label="Budaya Belajar" name="budayaBelajar" placeholder="Contoh: Kolaboratif, mandiri" />
+                  </div>
+                </div>
+              </div>
+              <FormTextarea
+                label="Pemanfaatan Digital"
+                name="pemanfaatanDigital"
+                placeholder="Contoh : Video Edukatif Youtube, Canva, Google Form"
+              />
+            </div>
+          </div>
+          
+          {/* Bagian 5: Pengalaman Belajar - Now rendered dynamically */}
+          {formData.pertemuan > 0 && (
+            <div className="border border-gray-200 p-6 rounded-2xl shadow-md">
+              <h2 className="text-2xl font-semibold text-gray-800 mb-4">Pengalaman Belajar</h2>
+              {formData.pengalamanBelajar.map((pertemuanData, index) => (
+                <div key={index} className="space-y-6 p-6 border border-gray-300 rounded-2xl bg-gray-50 mb-4 shadow-sm">
+                  <h3 className="font-semibold text-xl text-gray-800">Pertemuan {index + 1}</h3>
+                  
+                  {/* Checkbox for selecting learning stages */}
+                  <div className="p-4 border border-gray-200 rounded-xl bg-white shadow-inner">
+                    <h4 className="font-semibold text-lg text-gray-800 mb-2">Tahap Pengalaman Belajar</h4>
+                    <CheckboxGroup
+                      label="Pilih tahap Pengalaman Belajar"
+                      name={`tahapPengalaman-${index}`}
+                      options={tahapPengalamanOptions}
+                      checkedValues={pertemuanData.selectedStages}
+                      onChange={(e) => handleDynamicChange(e, index, 'selectedStages')}
+                    />
+                  </div>
+
+                  {/* Dynamic sections based on selection */}
+                  {pertemuanData.selectedStages.includes('memahami') && (
+                    <LearningStageSection
+                      meetingIndex={index}
+                      stage="memahami"
+                      title="Memahami"
+                      langkahValue={pertemuanData.memahami.langkah}
+                      checklistValues={pertemuanData.memahami.checklist}
+                    />
+                  )}
+                  {pertemuanData.selectedStages.includes('mengaplikasi') && (
+                    <LearningStageSection
+                      meetingIndex={index}
+                      stage="mengaplikasi"
+                      title="Mengaplikasi"
+                      langkahValue={pertemuanData.mengaplikasi.langkah}
+                      checklistValues={pertemuanData.mengaplikasi.checklist}
+                    />
+                  )}
+                  {pertemuanData.selectedStages.includes('merefleksi') && (
+                    <LearningStageSection
+                      meetingIndex={index}
+                      stage="merefleksi"
+                      title="Merefleksi"
+                      langkahValue={pertemuanData.merefleksi.langkah}
+                      checklistValues={pertemuanData.merefleksi.checklist}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {/* Bagian 6: Asesmen Pembelajaran */}
+          <div className="border border-gray-200 p-6 rounded-2xl shadow-md">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Asesmen Pembelajaran</h2>
+            <div className="space-y-6">
+              <FormTextarea
+                label="Asesmen Awal"
+                name="asesmenAwal"
+                placeholder="Tentukan bentuk asesmen awal yang akan dilakukan."
+              />
+              <FormTextarea
+                label="Asesmen Proses"
+                name="asesmenProses"
+                placeholder="Tentukan bentuk asesmen selama proses pembelajaran."
+              />
+              <FormTextarea
+                label="Asesmen Akhir"
+                name="asesmenSumatif"
+                placeholder="Tentukan bentuk asesmen akhir yang akan dilakukan."
+              />
+            </div>
+          </div>
+
+          {/* Bagian 7: Tanda Tangan - Disesuaikan */}
+          <div className="border border-gray-200 p-6 rounded-2xl shadow-md">
+            <div className="grid grid-cols-2 gap-6 mb-6">
+              {/* Kolom kiri kosong */}
+              <div></div>
+              {/* Kolom kanan untuk tempat dan tanggal */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  id="tempatPembuatan"
+                  name="tempatPembuatan"
+                  value={formData.tempatPembuatan}
+                  onChange={handleChange}
+                  placeholder="Contoh: Jakarta"
+                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 transition-all duration-300"
+                />
+                <input
+                  type="date"
+                  id="tanggalPembuatan"
+                  name="tanggalPembuatan"
+                  value={formData.tanggalPembuatan}
+                  onChange={handleChange}
+                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 transition-all duration-300"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-6">
+              <div className="flex flex-col items-center">
+                <p className="text-sm font-medium text-gray-700">Kepala Madrasah/p>
+                <div className="mt-2 text-sm font-semibold text-gray-800 h-24 w-full flex flex-col items-center justify-end">
+                  <p className="w-full text-center pb-1">
+                    {formData.namaKepalaSekolah || '___________________'}
+                  </p>
+                  <div className="w-full text-center border-b-2 border-gray-400"></div>
+                </div>
+              </div>
+              <div className="flex flex-col items-center">
+                <p className="text-sm font-medium text-gray-700">Guru</p>
+                <div className="mt-2 text-sm font-semibold text-gray-800 h-24 w-full flex flex-col items-center justify-end">
+                  <p className="w-full text-center pb-1">
+                    {formData.namaGuru || '___________________'}
+                  </p>
+                  <div className="w-full text-center border-b-2 border-gray-400"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row justify-end gap-4 mt-8 no-print">
+            <button
+              type="submit"
+              onClick={handleSubmit}
+              className="inline-flex justify-center py-3 px-6 shadow-lg text-sm font-semibold rounded-full text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300"
+            >
+              Simpan
+            </button>
+            <button
+              onClick={handlePrint}
+              disabled={isPrinting}
+              type="button"
+              className="inline-flex justify-center py-3 px-6 shadow-lg text-sm font-semibold rounded-full text-white bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-300"
+            >
+              {isPrinting ? 'Mempersiapkan...' : 'Cetak PDF'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
